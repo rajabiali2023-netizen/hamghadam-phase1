@@ -1,0 +1,118 @@
+# Hamghadam — Fitness Coaching Platform
+
+Hamghadam is a university fitness-coaching project with a Persian RTL interface. Phase 1 delivers real account, profile and authentication journeys through an integrated Next.js frontend and Django backend. Later coaching, payment, program and communication features are future work; the current dashboards use genuine account data without fabricated statistics.
+
+## Current project status
+
+**This README is the authoritative entry point for current project state.** Approved specifications define behavior; the linked execution checkpoints and immutable release records provide detailed evidence. Older candidate statements retain their historical meaning and do not override this status.
+
+| Item | Current state / authoritative detail |
+| --- | --- |
+| Stable local release | **v0.1.3**, release commit `ae1e38f4ba46230f8f7dccc39582d675681db106`; documentation/development branches may advance beyond it. Verify actual Git state before work. Annotated v0.1.0–v0.1.3 checkpoints are preserved. |
+| Academic phase | Phase 1 technical delivery complete, including three maintenance patches and **26 completed tickets**. **Phase 2 has not started.** |
+| Acceptance | [44-set reconciliation](docs/verification/p1-019/acceptance-reconciliation.md): 42 technical passes plus two technically verified sets with academic qualifications. Patch evidence supplements the baseline; this is not professor acceptance. |
+| Architecture | Approved Django/DRF + Next.js modular monolith; PostgreSQL authority, Redis abuse counters and Caddy shared origin. [Architecture](docs/architecture/phase-1-delivered-architecture.md) is read with the later amendments below. |
+| Process checkpoint | The owner approved the retrospective/process improvements and authorized the six-file documentation commit on `main`, then local `phase-2` branch creation from it. Actual commit/branch identities and completion are verified from Git. [Development workflow](docs/agents/development-workflow.md). |
+| Handoff boundary / next stage | After checkpoint and branch verification, stop and await the owner's next instruction for Phase 2 requirements definition. No Phase 2 clarification, planning, specifications, tickets or implementation is included in this authorization. No push or deployment is authorized. |
+| Academic qualifications | EXT-01 (table interpretation) and EXT-02 (schedule) remain owner-controlled and unresolved. They **do not block Phase 2 technical development**. No table target, deadline or professor approval is invented. |
+| Public repository | Intended public repository: [hatef97/fitness-coaching-platform](https://github.com/hatef97/fitness-coaching-platform). Successful publication is not certified here; publication and the incomplete historical privacy audit remain separate owner-managed follow-ups. |
+
+### Current contracts and context
+
+Read the relevant approved contract rather than repeating an already documented decision:
+
+| Need | Entry point |
+| --- | --- |
+| Delivery rules and semester references | [PROJECT_RULES](docs/PROJECT_RULES.md), [phase reference](docs/references/project-phases.pdf), [detailed reference](docs/references/project-specification.pdf) |
+| Phase 1 scope and acceptance | [Specification](docs/specifications/phase-1-specification.md), [acceptance checklist](docs/specifications/phase-1-acceptance-checklist.md), [technical plan / G1–G6 and Q27-A](docs/specifications/phase-1-technical-plan.md), [SRS v1.1](docs/specifications/phase-1-srs-v1.1.md) |
+| Approved amendments | [D18 session replacement](docs/architecture/p1-006-session-contract-decision.md), [CP1-01 phone/UI](docs/specifications/phase-1-amendment-01-phone-ui-proposal.md), [v0.1.1 limits/retry](docs/specifications/phase-1-patch-011-demo-limits.md), [v0.1.2 phone usability](docs/specifications/phase-1-patch-012-demo-phone-usability.md), [v0.1.3 navigation](docs/specifications/phase-1-patch-013-auth-navigation.md) |
+| Tickets and execution history | [Tracker instructions](docs/agents/issue-tracker.md), [26 permanent Phase 1 tickets](.scratch/phase-1/issues/), [Phase 1 implementation checkpoint/history](docs/implementation/phase-1-progress.md) |
+| Implementation and API/database detail | [Architecture](docs/architecture/phase-1-delivered-architecture.md), [API/OpenAPI contract](docs/api/phase-1-contract.md), [actual physical ERD](docs/database/phase-1-physical-erd.md), [separate planned conceptual ERD](docs/database/phase-1-planned-conceptual-erd.md) |
+| Execution, recovery and lessons | [Development workflow and fresh-thread procedure](docs/agents/development-workflow.md), [Phase 1 retrospective](docs/retrospectives/phase-1-retrospective.md) |
+
+The amendments are ordered: public email authentication is historical; CP1-01 introduced guarded phone-demo authentication, and v0.1.2 removed sample-number membership as an authentication requirement **only in that guarded demo**. v0.1.3 added authentication-aware navigation. Older setup/architecture prose about allowlisted-only authentication is superseded by these approved contracts. No functional requirement is changed by this documentation cleanup.
+
+## Phase 1 capabilities
+
+- Phone registration and login with explicit entry of a real expiring, single-use OTP in the isolated demo; canonical Iranian-number validation and database uniqueness.
+- Mandatory profile completion, profile viewing and name editing, separate Athlete/Coach dashboards, responsive Persian RTL navigation and accessible feedback states.
+- Memory-only access JWTs, narrowly scoped HttpOnly refresh cookies, CSRF protection, PostgreSQL-authoritative revocation and previous-browser-session replacement, reload and cross-tab handling.
+- Independent Administrator password/TOTP authentication, controlled enrollment, emergency recovery codes, operator-controlled recovery and auditing.
+- Versioned migrations, API documentation, SRS/UML/ERDs, real verification evidence and offline academic reports.
+
+## Technology stack
+
+| Layer | Implementation |
+| --- | --- |
+| Frontend | Next.js, React, TypeScript, CSS Modules, locally served Vazirmatn |
+| Backend | Django, Django REST Framework, Uvicorn; modular Django apps |
+| Data and abuse controls | PostgreSQL and Redis; no SQLite substitution for database verification |
+| Local infrastructure | Docker Compose, Caddy shared origin; retained Mailpit/worker for historical email support, not SMS delivery |
+| Verification | pytest/pytest-django, Vitest, Playwright, TypeScript and production builds |
+
+Exact dependencies are locked in [backend/uv.lock](backend/uv.lock) and [frontend/package-lock.json](frontend/package-lock.json); container runtimes are pinned in the Dockerfiles.
+
+## Prerequisites
+
+- Windows PowerShell for the documented host commands; Linux-container Docker Desktop/Compose v2 with workspace sharing and a responsive engine.
+- Node.js for preparation/frontend tooling, and uv with Python 3.14 for backend/operator tools. The container Dockerfiles pin Node 24.22.3 and Python 3.14.10; historical verification also records its actual host versions.
+- Initial network access for dependencies/images, sufficient disk/memory, and free loopback port **8087**. Reading the embedded academic report requires no running application or network.
+- Preserve existing `.local` credentials and volumes. A fresh source copy does not contain private configuration or application data. On the observed 2 GiB Docker VM, serialize heavy operations and do not start historical stacks unnecessarily.
+
+## Quick start
+
+Run PowerShell commands from the repository root. Commands below are checked against the existing preparation scripts, Compose files and setup documentation; they were not executed as part of this process-only update.
+
+**First setup:** follow [the complete preparation and migration sequence](docs/demo/phase-1-phone-professor-demonstration.md#prepare-a-fresh-or-preserved-local-profile), including locked dependencies, `node scripts/prepare-local.mjs phone-demo`, private Administrator fixture preparation, image builds, additive migrations and controlled provisioning. Use its complete sequence on a fresh installation; the short resume commands below do not initialize a database or Administrator. Preserve existing private files and do not repeat recovery/provisioning merely to restart an existing demo. Read the current amendments above alongside historical candidate labels in that guide.
+
+**Resume an already prepared v0.1.3 demo:**
+
+```powershell
+$FcpDemoArgs = @('--env-file', '.local/phone-demo/compose.env', '-f', 'infra/compose.yaml', '-f', 'infra/compose.phone-demo.yaml', '-f', 'infra/compose.admin.yaml', '-f', 'infra/compose.phone-admin.yaml')
+docker compose @FcpDemoArgs config --quiet
+docker compose @FcpDemoArgs up -d backend frontend mail-worker gateway
+docker compose @FcpDemoArgs ps
+```
+
+Stop on a failed command. `up` may recreate application containers if their configuration/image changed; it preserves named volumes. This is a local operator procedure, not permission for an agent to interrupt services outside its task authorization. The resume path assumes images/private state already correspond to the release. Rebuild only affected images after an authorized source change, using the detailed guide.
+
+Open **http://localhost:8087**. A guest can register or sign in; authenticated users reach their role dashboard or mandatory completion page. Use deliberately synthetic data. Register an unused valid test number with the chosen role, request a code, explicitly enter the displayed code and complete the name. After logout, use sign-in and enter a newly requested OTP. Administrator setup/login is independent; never publish its private fixture/access files.
+
+Read-only quota inspection, once the exact local demo is running and the locked backend environment is installed:
+
+```powershell
+uv run --project backend --frozen python scripts/manage-phone-demo-otp-limits.py inspect
+```
+
+For rate-limit waits and deliberate operator-only reset procedures, read the [OTP operator guide](docs/setup/v0.1.1-demo-otp-limits.md). No active reset is authorized by this README. Never clear Redis, change namespaces/peppers or switch peers to evade limits.
+
+### Demo authentication boundary
+
+Only the explicitly enabled, guarded local phone-demo accepts any syntactically valid Iranian mobile in `09xxxxxxxxx` or `+989xxxxxxxxx` form, including Persian/English digits, normalized to canonical E.164. The real OTP is shown beneath the verification form as **تست برای نسخه دمو**; both registration and login require the user to enter it. No SMS is sent and this **does not prove phone ownership**.
+
+Production phone authentication remains unavailable pending an approved genuine SMS/ownership mechanism. Do not expose the demo through a public address/tunnel or use real personal data. Codes, tokens, passwords, MFA/recovery material and private runtime files must never enter screenshots, logs, reports or Git. Existing expiry, single-use, attempt, rate, CSRF, session and Administrator safeguards remain in force.
+
+## Repository structure
+
+```text
+backend/                 Django modules, migrations, tests and locked dependencies
+frontend/                Next.js application, CSS Modules and frontend tests
+infra/                   Compose profiles, Caddy and PostgreSQL initialization
+tests/e2e/               Integrated browser journeys and guarded fixture helpers
+scripts/                 Preparation, verification, reporting and operator tools
+docs/                    Specifications, decisions, setup, evidence and reports
+.scratch/phase-1/issues/  Permanent Phase 1 ticket records
+.agents/skills/          Installed project engineering skills
+.local/                  Ignored private runtime state; never publish
+```
+
+## Verification, reports and releases
+
+Use the [approved verification tiers](docs/agents/development-workflow.md#verification-tiers). Actual v0.1.3 records report **571 PostgreSQL/backend, 141 host, 83 frontend unit and 13 Chromium tests**, plus production type/build success. Suites overlap; these are recorded results, not reruns or a claim of exhaustive coverage. [Verification and review limitations](docs/verification/v0.1.3/README.md) remain explicit.
+
+- [v0.1.3 checkpoint](docs/releases/phase-1-v0.1.3-git-checkpoint.md), [candidate assembly manifest](docs/releases/phase-1-v0.1.3-candidate.json), [historical release index](docs/releases/README.md).
+- Stable release history: v0.1.0 technical delivery; v0.1.1 demo OTP usability; v0.1.2 demo phone usability; v0.1.3 authentication navigation. Assembly-time candidate wording/flags in historical records are preserved; actual tags identify established checkpoints.
+- [Final acceptance](docs/releases/phase-1-acceptance.json), [base delivery evidence](docs/verification/p1-019/README.md), [patch evidence](docs/verification/v0.1.3/README.md). Validate each historical manifest against its own tagged snapshot, not files changed by later patches or this documentation work. Internal precommit verifiers are not generic public-clone setup checks.
+- [Self-contained Persian HTML report](docs/reports/phase-1-professor-report.html), [final 47-page print PDF](docs/verification/p1-019/final-offline-report/phase-1-professor-report-print.pdf), [immutable human-approved 46-page pair](docs/reports/archive/cp1-01-human-approved-20261124/), [human approval record](docs/verification/cp1-01/cumulative/human-review.json). The base report and subsequent patch supplements are versioned evidence; no new human/professor approval is implied.
+
+The required cumulative academic delivery contract remains intact. Process improvements do not authorize Git operations, modify old release artifacts, start the next phase or claim production readiness. The owner handles public publication, privacy/licensing decisions and academic qualifications separately.
